@@ -1,0 +1,43 @@
+<div class="vitrine">
+  {% for item in itens %}
+    <article class="card-item">
+      <header>
+        <a href="{% url 'detalhe' item.pk %}">
+          {% if item.foto %}
+            <img src="{{ item.foto.url }}" alt="{{ item.titulo }}" loading="lazy">
+          {% else %}
+            <div class="sem-foto">Sem foto</div>
+          {% endif %}
+        </a>
+      </header>
+
+      <div class="corpo">
+        <div class="meta-badges">
+          <span>{{ item.categoria.nome }}</span>
+          <span>•</span>
+          <span>{{ item.get_condicao_display }}</span>
+        </div>
+        <h3>
+          <a href="{% url 'detalhe' item.pk %}">{{ item.titulo }}</a>
+        </h3>
+        <p class="preco">R$ {{ item.preco_venda|floatformat:"2g" }}</p>
+      </div>
+
+      <footer>
+        <a
+          href="{{ item.link_whatsapp }}"
+          class="btn-whatsapp"
+          role="button"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Comprar no WhatsApp
+        </a>
+      </footer>
+    </article>
+  {% empty %}
+    <article>
+      <p>Nenhum item encontrado para os filtros informados. Tente buscar outro termo ou limpar a categoria.</p>
+    </article>
+  {% endfor %}
+</div>

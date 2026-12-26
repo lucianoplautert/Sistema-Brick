@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Brick — Achados e Usados{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <script>
+    (function () {
+      var salvo = localStorage.getItem('brick-tema');
+      var prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var tema = salvo === 'dark' || salvo === 'light' ? salvo : (prefereEscuro ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', tema);
+    })();
+  </script>
+  <style>
+    :root {
+      --pico-border-radius: 0.5rem;
+    }
+    .vitrine {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .card-item {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      margin: 0;
+    }
+    .card-item header {
+      padding: 0;
+      overflow: hidden;
+    }
+    .card-item img,
+    .sem-foto {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+    }
+    .sem-foto {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pico-card-sectionning-background-color);
+      color: var(--pico-muted-color);
+      font-size: 0.9rem;
+    }
+    .card-item .corpo {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--pico-muted-color);
+    }
+    .preco {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0.25rem 0 0.75rem;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      background-color: #1f8a4c;
+      border-color: #1f8a4c;
+      color: #ffffff;
+    }
+    .btn-whatsapp:hover {
+      background-color: #186e3c;
+      border-color: #186e3c;
+    }
+    .detalhe-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .detalhe-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .detalhe-foto img,
+    .detalhe-foto .sem-foto {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      border-radius: var(--pico-border-radius);
+    }
+    .aviso-indisponivel {
+      padding: 1rem;
+      border-left: 4px solid #b45309;
+      background: var(--pico-card-sectionning-background-color);
+      border-radius: var(--pico-border-radius);
+    }
+    .filtros {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+    }
+    .marca-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    .logo-marca {
+      max-height: 40px;
+      width: auto;
+      display: block;
+    }
+    [data-theme="light"] .logo-marca.logo-inverter-claro {
+      filter: invert(1);
+    }
+    [data-theme="dark"] .logo-marca.logo-claro {
+      display: none;
+    }
+    [data-theme="light"] .logo-marca.logo-escuro {
+      display: none;
+    }
+    .btn-tema {
+      padding: 0.35rem 0.6rem;
+      font-size: 1rem;
+      line-height: 1;
+      margin: 0;
+    }
+    [data-theme="dark"] .aviso-indisponivel {
+      border-left-color: #f59e0b;
+    }
+    @media (max-width: 640px) {
+      .filtros {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul>
+        <li>
+          <a
+            href="{% url 'catalogo' %}"
+            class="marca-link"
+            aria-label="{{ loja.nome_loja|default:'Brick' }} — Página inicial"
+          >
+            {% if loja and loja.logo %}
+              {% if loja.logo_escuro %}
+                <img src="{{ loja.logo.url }}" alt="{{ loja.nome_loja|default:'Brick' }}" class="logo-marca logo-claro">
+                <img src="{{ loja.logo_escuro.url }}" alt="{{ loja.nome_loja|default:'Brick' }}" class="logo-marca logo-escuro">
+              {% else %}
+                <img
+                  src="{{ loja.logo.url }}"
+                  alt="{{ loja.nome_loja|default:'Brick' }}"
+                  class="logo-marca{% if loja.inverter_logo_no_claro %} logo-inverter-claro{% endif %}"
+                >
+              {% endif %}
+            {% elif loja and loja.logo_escuro %}
+              <img
+                src="{{ loja.logo_escuro.url }}"
+                alt="{{ loja.nome_loja|default:'Brick' }}"
+                class="logo-marca{% if loja.inverter_logo_no_claro %} logo-inverter-claro{% endif %}"
+              >
+            {% else %}
+              <strong>{{ loja.nome_loja|default:'Brick' }}</strong>
+            {% endif %}
+          </a>
+        </li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'catalogo' %}">Catálogo</a></li>
+        <li><a href="/admin/">Administração</a></li>
+        <li>
+          <button
+            type="button"
+            id="btn-tema"
+            class="btn-tema outline secondary"
+            aria-label="Ativar modo noturno"
+            title="Ativar modo noturno"
+            aria-pressed="false"
+          >
+            🌙
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container">
+    <small>{{ loja.nome_loja|default:'Brick' }} — Loja de compra e revenda de peças únicas.</small>
+  </footer>
+  <script>
+    (function () {
+      var botao = document.getElementById('btn-tema');
+      if (!botao) return;
+
+      function atualizarBotao(tema) {
+        var escuro = tema === 'dark';
+        var rotulo = escuro ? 'Ativar modo claro' : 'Ativar modo noturno';
+        botao.textContent = escuro ? '☀️' : '🌙';
+        botao.setAttribute('aria-label', rotulo);
+        botao.setAttribute('title', rotulo);
+        botao.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+      }
+
+      var temaAtual = document.documentElement.getAttribute('data-theme') || 'light';
+      atualizarBotao(temaAtual);
+
+      botao.addEventListener('click', function () {
+        var proximo = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', proximo);
+        localStorage.setItem('brick-tema', proximo);
+        atualizarBotao(proximo);
+      });
+    })();
+  </script>
+</body>
+</html>

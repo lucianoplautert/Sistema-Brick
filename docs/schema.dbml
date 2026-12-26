@@ -1,0 +1,48 @@
+// Modelagem relacional do sistema Brick (SQLite em modo WAL)
+
+Table categoria {
+  id bigint [pk, increment]
+  nome varchar(60) [not null, unique]
+  slug varchar(60) [not null, unique]
+}
+
+Table vendedor {
+  id bigint [pk, increment]
+  nome varchar(120) [not null]
+  cpf varchar(14) [not null, unique]
+  telefone varchar(20) [not null, default: '']
+  criado_em timestamp [not null]
+}
+
+Table item {
+  id bigint [pk, increment]
+  codigo varchar(20) [not null, unique]
+  titulo varchar(120) [not null]
+  descricao text [not null, default: '']
+  categoria_id bigint [not null]
+  vendedor_id bigint [not null]
+  condicao varchar(20) [not null, default: 'bom', note: 'novo | otimo | bom | reparo']
+  status varchar(20) [not null, default: 'em_estoque', note: 'em_estoque | reservado | vendido']
+  preco_compra decimal(10,2) [not null]
+  preco_venda decimal(10,2) [not null]
+  foto varchar(100) [null, note: 'Caminho relativo em media/itens/AAAA/MM/*.webp']
+  comprado_em date [not null]
+  vendido_em timestamp [null]
+  criado_em timestamp [not null]
+
+  Indexes {
+    status [name: 'idx_item_status']
+  }
+}
+
+Ref: item.categoria_id > categoria.id [delete: restrict]
+Ref: item.vendedor_id > vendedor.id [delete: restrict]
+
+Table configuracao_loja {
+  id bigint [pk, note: 'Registro único (singleton id=1)']
+  nome_loja varchar(80) [not null, default: 'Brick']
+  logo varchar(100) [null, note: 'Caminho relativo em media/loja/*.webp']
+  logo_escuro varchar(100) [null, note: 'Logo opcional para modo noturno']
+  inverter_logo_no_claro boolean [not null, default: false]
+  atualizado_em timestamp [not null]
+}

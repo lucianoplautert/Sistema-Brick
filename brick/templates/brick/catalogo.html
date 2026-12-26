@@ -1,0 +1,43 @@
+{% extends 'brick/base.html' %}
+
+{% block title %}Brick — Vitrine de Itens Usados{% endblock %}
+
+{% block content %}
+  <section>
+    <h1>Vitrine</h1>
+    <p>Peças únicas revisadas e prontas para retirar ou combinar entrega pelo WhatsApp.</p>
+
+    <form
+      hx-get="{% url 'catalogo' %}"
+      hx-target="#grid-itens"
+      hx-push-url="true"
+      hx-trigger="keyup changed delay:300ms from:input, change from:select"
+      role="search"
+    >
+      <div class="filtros">
+        <input
+          type="search"
+          name="q"
+          value="{{ termo_busca }}"
+          placeholder="Buscar por título, descrição ou código..."
+          aria-label="Buscar itens"
+        >
+        <select name="categoria" aria-label="Filtrar por categoria">
+          <option value="">Todas as categorias</option>
+          {% for categoria in categorias %}
+            <option
+              value="{{ categoria.slug }}"
+              {% if categoria.slug == categoria_ativa %}selected{% endif %}
+            >
+              {{ categoria.nome }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </section>
+
+  <section id="grid-itens">
+    {% include 'brick/grid_itens.html' %}
+  </section>
+{% endblock %}
